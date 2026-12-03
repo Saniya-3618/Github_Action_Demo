@@ -19,6 +19,9 @@ import requests
 import pymssql
 from playwright.sync_api import sync_playwright
 
+import schedule
+
+
 SECURITY_MODULE_DIR = Constants.SECURITY_SERVICE_PATH
 
 # Add the module directory to Python's import path
@@ -555,26 +558,65 @@ if __name__ == '__main__':
     # GHCPortalScraping.unfilled_req_scraping()         
     start_time = time.time()
     iteration = 0
+   
     
-    # message = FHFTPortalScraping.unfilled_req_scraping()  
+    # message2 = FHFTPortalScraping.unfilled_req_scraping()
+    # print('message2 = ', message2)
+    # if message2: 
+    #     print('2')
+    #     token = FHFTPortalScraping.gettoken()    
+    #     if token:
+    #         FHFTPortalScraping.send_notification(token, message2)  
+    #     else:
+    #         # print('Token generation failed')
+    #         logging.info(f'Token generation failed')
+    #         logging.info(f'Notification not sent.')
 
-    # if message:
-    #     print('1')
-    message2 = FHFTPortalScraping.unfilled_req_scraping()
-    print('message2 = ', message2)
-    if message2: 
-        print('2')
-        token = FHFTPortalScraping.gettoken()    
-        if token:
-            FHFTPortalScraping.send_notification(token, message2)  
-        else:
-            # print('Token generation failed')
-            logging.info(f'Token generation failed')
-            logging.info(f'Notification not sent.')
+    def run_fhft_scraping():
+        start_time = time.time()
+
+        try:
+            message2 = FHFTPortalScraping.unfilled_req_scraping()
+            print('message2 = ', message2)
+
+            if message2:
+                print('2')
+
+                token = FHFTPortalScraping.gettoken()
+
+                if token:
+                    FHFTPortalScraping.send_notification(token, message2)
+                else:
+                    logging.info('Token generation failed')
+                    logging.info('Notification not sent.')
+
+        except Exception as e:
+            logging.exception(f'Error during FHFT scraping: {e}')
+
+        finally:
+            end_time = time.time()
+            total_time = end_time - start_time
+
+            logging.info(
+                f'Total time required for the execution is {total_time:.2f} seconds'
+            )
+
+
+    # Run immediately when the script starts
+    run_fhft_scraping()
+
+    # Schedule subsequent executions every 30 minutes
+    schedule.every(30).minutes.do(run_fhft_scraping)
+
+    logging.info('FHFT scheduler started. Running every 30 minutes.')
+
+    while True:
+        schedule.run_pending()
+        time.sleep(1)
         
-    end_time = time.time()
-    total_time = end_time - start_time
-    logging.info(f'Total time required for the execution is {total_time}')
+    # end_time = time.time()
+    # total_time = end_time - start_time
+    # logging.info(f'Total time required for the execution is {total_time}')
             
                    
                     
