@@ -4,8 +4,8 @@ name: Scraper service
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: "*/30 * * * *"
+  # schedule:
+  #   - cron: "*/30 * * * *"
 
 concurrency:
   group: uhbw
